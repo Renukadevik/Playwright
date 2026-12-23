@@ -20,7 +20,7 @@ console.log('----------------------');
 // Arrow functions are often used as callbacks
 function runTest(testName, onComplete) {
     console.log('Running', testName);
-    onComplete(testName);
+    onComplete(testName); // onComplete returns the value of the function that was passed in, which is the arrow function below
 }
 
 runTest('Checkout test', (name) => console.log(name + ' completed'));

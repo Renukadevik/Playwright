@@ -1,79 +1,76 @@
+// This file controls how Playwright runs ALL tests in your project:
+//   - where tests live (testDir)
+//   - how long each test can run (timeout)
+//   - which report to open (reporter)
+//   - debugging artifacts & browser mode (use: trace, video, screenshot, headless)
+//   - which browsers / viewports to run on (projects)
+
 import { defineConfig, devices } from '@playwright/test';
-
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// import dotenv from 'dotenv';
-// import path from 'path';
-// dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
 export default defineConfig({
-  testDir: './tests',
-  /* Run tests in files in parallel */
-  fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    // baseURL: 'http://localhost:3000',
+    // Folder where Playwright looks for *.spec.js test files
+    testDir: './',
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
-  },
+    // Maximum time (in milliseconds) one test can run before failing (30 seconds)
+    timeout: 30 * 1000,
 
-  /* Configure projects for major browsers */
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+    // HTML report opens automatically after every test run
+    // Options for open: 'always' | 'never' | 'on-failure'
+    reporter: [['html', { open: 'always' }]],
+
+    // Shared settings applied to every test across all projects
+    use: {
+        // Record a full step-by-step trace (view with npx playwright show-trace)
+        // Options: 'on' | 'off' | 'on-first-retry' | 'retain-on-failure'
+        trace: 'on',
+
+        // Record a video of every test run
+        // Options: 'on' | 'off' | 'retain-on-failure'
+        video: 'on',
+
+        // Capture a screenshot for every test
+        // Options: 'on' | 'off' | 'only-on-failure'
+        screenshot: 'on',
+
+        // false = headed mode (visible browser window); true = headless (default)
+        headless: false,
     },
 
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
+    // Projects let you run the same tests across different browsers & screen sizes
+    projects: [
+        {
+            name: 'chrome',
+            use: {
+                // Use locally installed Google Chrome
+                channel: 'chrome',
 
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
+                // viewport: null is REQUIRED so --start-maximized actually takes effect!
+                viewport: null,
 
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: { ...devices['Pixel 5'] },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: { ...devices['iPhone 12'] },
-    // },
+                // Pass Chromium command-line flags to start the window maximized
+                launchOptions: {
+                    args: ['--start-maximized'],
+                },
+            },
+        },
 
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    // },
-  ],
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://localhost:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
+        // Uncomment below to also run your tests in Firefox or Microsoft Edge:
+        /*
+        {
+            name: 'firefox',
+            use: {
+                browserName: 'firefox',
+            },
+        },
+        {
+            name: 'edge',
+            use: {
+                channel: 'msedge',
+                viewport: null,
+                launchOptions: {
+                    args: ['--start-maximized'],
+                },
+            },
+        },
+        */
+    ],
 });
